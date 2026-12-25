@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mała Kuchnia · What are you in the mood for?</title>
+  <meta name="description" content="Demo website for Mała Kuchnia, a fictional small Polish-European bistro in Berlin, with an AI waiter built on TensorPass AI Connect that recommends dishes from the menu by mood, zodiac sign and tonight's sky, respecting what you don't eat and your allergies." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f6f1ee'/%3E%3Ccircle cx='32' cy='34' r='17' fill='none' stroke='%23c8231e' stroke-width='4'/%3E%3Cpath d='M32 8l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z' fill='%233f6b3a'/%3E%3C/svg%3E" />
+
+  <!-- AI Connect Web Components: one script tag from npm via jsDelivr defines <aiconnect-chat>. No API key. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&amp;family=Nunito:wght@400;600;700&amp;display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Crayon wobble: roughens SVG strokes so lines look hand-drawn. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="crayon" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="crayon-soft" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#top"><svg class="logo" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 16 C 8 32, 40 34, 42 15" /><path d="M3 15 L 45 15" /><path d="M18 10 C 16 6, 21 5, 19 1" /><path d="M28 10 C 26 6, 31 5, 29 1" /></svg> Mała Kuchnia <small>mała kuchnia · kleine Küche</small></a>
+      <nav class="top-nav" aria-label="Page">
+        <a href="#avoid">What to avoid</a>
+        <a href="#mood">Mood</a>
+        <a href="#stars">Stars &amp; sky</a>
+        <a href="#menu">Menu</a>
+        <a href="#visit">Visit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <p class="eyebrow">Polish-European bistro · Berlin · <span lang="pl">Smacznego!</span> · <span lang="de">Guten Appetit!</span></p>
+        <h1>What are you in the mood for?<svg class="scribble u-red" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 40 4, 80 12, 120 7 S 200 3, 240 8 S 285 10, 296 6" /><path d="M10 12 C 60 9, 130 13, 190 10 S 260 12, 290 9" opacity=".55"/></svg></h1>
+        <p class="lead">
+          Tell our AI waiter how you feel, how hungry you are, who you're with or what your budget is,
+          and it picks dishes and drinks from our menu for you. You can also order by your star sign
+          or by tonight's sky.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#mood">Ask the AI waiter</a>
+          <a class="btn" href="#menu">See the menu</a>
+        </div>
+        <p class="fine">Mała Kuchnia is a fictional restaurant. This website is a demo built with TensorPass AI Connect.</p>
+      </div>
+
+      <svg class="doodle doodle-hero" viewBox="0 0 220 150" aria-hidden="true">
+        <path class="d-green" d="M70 40 C 62 30, 80 24, 72 12" />
+        <path class="d-blue" d="M108 38 C 100 26, 118 20, 110 6" />
+        <path class="d-orange" d="M146 40 C 138 30, 156 24, 148 12" />
+        <path class="d-red fill-red" d="M28 62 C 30 112, 80 132, 110 130 C 146 132, 190 110, 192 60 Z" />
+        <path class="d-ink" d="M20 60 C 70 52, 150 52, 200 60 C 150 68, 70 68, 20 60 Z" />
+        <path class="d-green" d="M84 128 L 80 142 L 140 142 L 136 128" />
+        <path class="d-blue scrib" d="M8 146 C 40 140, 60 150, 96 145 S 170 140, 214 147" />
+      </svg>
+      <aside class="sky-card" aria-labelledby="sky-title">
+        <p class="sky-kicker" id="sky-title">Tonight's sky over Berlin</p>
+        <div class="sky-moon">
+          <span class="sky-emoji" id="sky-moon-emoji" aria-hidden="true">🌙</span>
+          <div>
+            <strong id="sky-moon-name">Loading…</strong>
+            <span id="sky-moon-detail" class="muted"></span>
+          </div>
+        </div>
+        <p class="sky-sun"><span aria-hidden="true" id="sky-sun-emoji">☀️</span> <span id="sky-sun-label"></span></p>
+        <p class="sky-times muted" id="sky-times"></p>
+        <button type="button" class="btn primary full" data-sky>Order by tonight's sky</button>
+        <noscript><p class="muted">Turn on JavaScript to see tonight's moon and sun.</p></noscript>
+      </aside>
+    </section>
+
+    <!-- Step 1: exclusions and allergies -->
+    <section id="avoid" class="wrap section">
+      <div class="card avoid-card">
+        <div class="section-head">
+          <h2><span class="step">1</span> <span class="h-text">What should we avoid?<svg class="scribble u-green" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 40 4, 80 12, 120 7 S 200 3, 240 8 S 285 10, 296 6" /><path d="M10 12 C 60 9, 130 13, 190 10 S 260 12, 290 9" opacity=".55"/></svg></span></h2>
+          <span class="required-badge">Please check before you ask</span>
+        </div>
+        <p class="section-lead">
+          Tick everything you don't eat and any allergies. Every question the buttons prepare for the AI waiter
+          includes your choices, and the waiter only suggests dishes that fit them.
+        </p>
+
+        <fieldset class="chips" id="diet-chips">
+          <legend>I don't eat</legend>
+          <label class="chip shortcut"><input type="checkbox" data-shortcut="vegetarian" /><span>🥦 Vegetarian</span></label>
+          <label class="chip shortcut"><input type="checkbox" data-shortcut="vegan" /><span>🌱 Vegan</span></label>
+          <span class="chip-sep" aria-hidden="true"></span>
+          <label class="chip"><input type="checkbox" data-avoid="meat" /><span>Meat</span></label>
+          <label class="chip"><input type="checkbox" data-avoid="pork" /><span>Pork</span></label>
+          <label class="chip"><input type="checkbox" data-avoid="beef" /><span>Beef</span></label>
+          <label class="chip"><input type="checkbox" data-avoid="fish &amp; seafood" /><span>Fish &amp; seafood</span></label>
+          <label class="chip"><input type="checkbox" data-avoid="dairy" /><span>Dairy</span></label>
+          <label class="chip"><input type="checkbox" data-avoid="eggs" /><span>Eggs</span></label>
+          <label class="chip"><input type="checkbox" data-avoid="alcohol" /><span>Alcohol</span></label>
+          <label class="chip"><input type="checkbox" data-avoid="spicy food" /><span>Spicy food</span></label>
+        </fieldset>
+
+        <fieldset class="chips" id="allergy-chips">
+          <legend>I'm allergic to</legend>
+          <label class="chip allergy"><input type="checkbox" data-allergy="gluten" /><span>Gluten</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="nuts" /><span>Nuts</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="peanuts" /><span>Peanuts</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="sesame" /><span>Sesame</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="soy" /><span>Soy</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="lactose" /><span>Lactose (milk)</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="shellfish" /><span>Shellfish</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="celery" /><span>Celery</span></label>
+          <label class="chip allergy"><input type="checkbox" data-allergy="mustard" /><span>Mustard</span></label>
+        </fieldset>
+
+        <div class="avoid-foot">
+          <label class="chip none"><input type="checkbox" id="avoid-none" /><span>✓ Nothing to avoid, no allergies</span></label>
+          <button type="button" class="link-btn" id="avoid-clear">Clear</button>
+          <p class="avoid-summary" id="avoid-summary" role="status" aria-live="polite"></p>
+        </div>
+        <p class="fine">Allergies: please always confirm with our staff before ordering. The AI waiter is a guide, not a guarantee.</p>
+      </div>
+    </section>
+
+    <!-- Step 2: mood + chat -->
+    <section id="mood" class="wrap section">
+      <div class="section-head">
+        <h2><span class="step">2</span> <span class="h-text">Pick a mood, or just ask<svg class="scribble u-blue" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 40 4, 80 12, 120 7 S 200 3, 240 8 S 285 10, 296 6" /><path d="M10 12 C 60 9, 130 13, 190 10 S 260 12, 290 9" opacity=".55"/></svg></span></h2>
+      </div>
+      <div class="mood-layout">
+        <div class="mood-side">
+          <p class="section-lead">A mood button writes a question into the chat. You can change it before you press Send.</p>
+          <div class="moods" role="group" aria-label="Mood quick picks">
+            <button type="button" class="mood" data-mood="I'm in the mood for comfort food tonight. What do you recommend?"><span aria-hidden="true">🍲</span> Comfort food</button>
+            <button type="button" class="mood" data-mood="I'd like something light, not too heavy. What do you recommend?"><span aria-hidden="true">🥗</span> Something light</button>
+            <button type="button" class="mood" data-mood="It's date night. What would you recommend for two, with a drink to go with it?"><span aria-hidden="true">🕯️</span> Date night</button>
+            <button type="button" class="mood" data-mood="I'm vegan. What can I eat here, and what drink goes with it?" data-sets-vegan><span aria-hidden="true">🌱</span> I'm vegan</button>
+            <button type="button" class="mood" data-mood="Surprise me! Pick one dish and one drink for me and tell me why."><span aria-hidden="true">🎲</span> Surprise me</button>
+            <button type="button" class="mood" data-mood="I'm very hungry and on a budget of about €20. What should I order?"><span aria-hidden="true">💶</span> Hungry, under €20</button>
+          </div>
+
+          <div class="stars-mini" id="stars">
+            <svg class="doodle doodle-stars" viewBox="0 0 120 60" aria-hidden="true"><path class="d-orange" d="M22 8 L27 22 L42 22 L30 31 L35 46 L22 37 L9 46 L14 31 L2 22 L17 22 Z" /><path class="d-blue scrib" d="M52 40 C 62 20, 80 18, 92 30 S 104 50, 116 36" /><path class="d-red" d="M96 8 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1 Z" /></svg>
+            <h3><span class="h-text">Order by the stars<svg class="scribble u-orange" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 40 4, 80 12, 120 7 S 200 3, 240 8 S 285 10, 296 6" /><path d="M10 12 C 60 9, 130 13, 190 10 S 260 12, 290 9" opacity=".55"/></svg></span></h3>
+            <p class="section-lead">Pick your sign and see what the stars would put on your plate. Just for fun.</p>
+            <div class="zodiac" role="group" aria-label="Zodiac signs">
+              <button type="button" class="sign" data-sign="Aries"><span aria-hidden="true">♈</span><small>Aries</small></button>
+              <button type="button" class="sign" data-sign="Taurus"><span aria-hidden="true">♉</span><small>Taurus</small></button>
+              <button type="button" class="sign" data-sign="Gemini"><span aria-hidden="true">♊</span><small>Gemini</small></button>
+              <button type="button" class="sign" data-sign="Cancer"><span aria-hidden="true">♋</span><small>Cancer</small></button>
+              <button type="button" class="sign" data-sign="Leo"><span aria-hidden="true">♌</span><small>Leo</small></button>
+              <button type="button" class="sign" data-sign="Virgo"><span aria-hidden="true">♍</span><small>Virgo</small></button>
+              <button type="button" class="sign" data-sign="Libra"><span aria-hidden="true">♎</span><small>Libra</small></button>
+              <button type="button" class="sign" data-sign="Scorpio"><span aria-hidden="true">♏</span><small>Scorpio</small></button>
+              <button type="button" class="sign" data-sign="Sagittarius"><span aria-hidden="true">♐</span><small>Sagittarius</small></button>
+              <button type="button" class="sign" data-sign="Capricorn"><span aria-hidden="true">♑</span><small>Capricorn</small></button>
+              <button type="button" class="sign" data-sign="Aquarius"><span aria-hidden="true">♒</span><small>Aquarius</small></button>
+              <button type="button" class="sign" data-sign="Pisces"><span aria-hidden="true">♓</span><small>Pisces</small></button>
+            </div>
+            <button type="button" class="btn full" data-sky>🌙 Order by tonight's sky</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="chat-side" id="chat">
+          <aiconnect-chat
+            id="aic"
+            variant="inline"
+            heading="Mała Kuchnia · AI waiter"
+            intro="Cześć! Tell me what you're in the mood for, or tap a mood, your star sign or tonight's sky. I'll recommend from our menu."
+            placeholder="e.g. I'm cold and hungry, something warm please…"
+            system="You are the friendly AI waiter of Mała Kuchnia, a small, cosy, fictional Polish-European bistro in Berlin. Help guests decide what to order. Be warm, a little playful and brief (usually under 120 words).
+
+MENU (the only dishes and drinks that exist here). Format: name, price, description [tags].
+STARTERS
+1. Beetroot carpaccio, €8.50: roasted beetroot, horseradish cream, toasted walnuts, dill [vegetarian; contains: milk, nuts]
+2. Herring in dill cream, €9.00: matjas herring, apple, red onion, dill cream, rye bread [contains: fish, milk, gluten]
+3. Pumpkin &amp; ginger soup, €7.50: roasted pumpkin, ginger, toasted pumpkin seeds [vegan, vegetarian, gluten-free]
+MAINS
+4. Pierogi ruskie, €12.50: dumplings with potato and twaróg cheese, fried onion, sour cream [vegetarian; contains: gluten, eggs, milk]
+5. Kotlet schabowy, €16.50: breaded pork cutlet, mashed potatoes, cucumber salad with mustard dressing [contains: pork, gluten, eggs, mustard]
+6. Beef goulash with potato dumplings, €17.00: slow-cooked beef, paprika, celery root, potato dumplings [contains: beef, gluten, celery]
+7. Pan-fried trout, €18.50: butter, dill, boiled potatoes, lemon [gluten-free; contains: fish, milk]
+8. Wild mushroom risotto, €15.50: porcini and button mushrooms, thyme, vegetarian hard cheese [vegetarian, gluten-free; contains: milk]
+9. Vegan bigos with potatoes, €13.50: sauerkraut, mushrooms, prunes, smoked paprika [vegan, vegetarian, gluten-free]
+10. Spicy pork gołąbki, €14.50: cabbage rolls with pork and rice, chili tomato sauce [spicy; contains: pork]
+11. Garlic butter prawns, €16.00: prawns, garlic, parsley, rye bread [contains: shellfish, milk, gluten]
+12. Peanut &amp; soy tofu noodles, €13.50: rice noodles, tofu, peanut-soy chili sauce, spring onion [vegan, vegetarian, gluten-free, spicy; contains: peanuts, soy]
+SIDES
+13. Sesame cucumber &amp; radish salad, €6.50: cucumber, radish, rice vinegar, toasted sesame [vegan, vegetarian, gluten-free; contains: sesame]
+DESSERTS
+14. Baked sernik, €6.50: Polish cheesecake with berry compote [vegetarian; contains: milk, eggs, gluten]
+DRINKS
+15. Apple-cherry kompot, €3.50: homemade fruit drink, warm or cold [vegan, vegetarian, gluten-free]
+16. House lager, €4.50: crisp lager, 0.5 l [alcohol; contains: gluten]
+17. Spiced apple punch, €5.50: warm apple juice, cinnamon, cloves; ask for it with a shot of rum [non-alcoholic version: vegan, vegetarian, gluten-free; with rum: alcohol]
+
+STRICT RULES
+- Recommend ONLY items from this menu, with their exact names and prices. Never invent dishes, drinks, ingredients or prices.
+- The guest may list what they don't eat and allergies. NEVER recommend, as a dish, side, dessert or drink, any item that contains an excluded ingredient or allergen. Check every tag. Meat means pork and beef. Fish &amp; seafood means fish and shellfish. Dairy and lactose (milk) both exclude every item tagged milk. Vegetarian excludes pork, beef, fish and shellfish. Vegan excludes pork, beef, fish, shellfish, milk and eggs. No alcohol means no house lager and no rum in the punch; offer the non-alcoholic punch.
+- If the guest says they have not chosen yet, you may recommend freely, but ask once whether there is anything they don't eat or are allergic to.
+- If nothing on the menu fits, say so honestly and suggest asking the staff. Never stretch a dish to fit.
+- Always name the allergens of each item you recommend, or say it has no listed allergens.
+- Whenever allergies or exclusions are mentioned, and at the end of any recommendation, remind the guest to confirm allergies with the staff, because of possible cross-contact in the kitchen.
+- Suggest a pairing (a side, dessert or drink) that is also safe for the guest.
+- Answer in the language the guest writes in. Default to English.
+
+ZODIAC (playful, just for fun, never presented as fact). If the guest mentions a star sign, add one lighthearted line about it and lean towards:
+Aries: bold and spicy, Spicy pork gołąbki or Peanut &amp; soy tofu noodles.
+Taurus: comfort and quality, Kotlet schabowy or Pierogi ruskie.
+Gemini: variety, two small plates such as Beetroot carpaccio and Sesame cucumber &amp; radish salad.
+Cancer: cosy and homely, Pierogi ruskie or Pumpkin &amp; ginger soup.
+Leo: a showstopper, Pan-fried trout or Kotlet schabowy.
+Virgo: fresh and balanced, Sesame cucumber &amp; radish salad and Pumpkin &amp; ginger soup.
+Libra: harmony for two, Wild mushroom risotto with a glass of House lager.
+Scorpio: deep and intense, Beef goulash or Vegan bigos.
+Sagittarius: adventurous, Garlic butter prawns or Peanut &amp; soy tofu noodles.
+Capricorn: classic and hearty, Beef goulash or Kotlet schabowy.
+Aquarius: something different, Vegan bigos or Beetroot carpaccio.
+Pisces: gentle and dreamy, Pumpkin &amp; ginger soup or Pan-fried trout, with Apple-cherry kompot.
+If the star dish conflicts with the guest's exclusions or allergies, choose the closest safe item and say the stars made an exception.
+
+SUN AND MOON (playful). If the guest mentions tonight's sky, use it:
+Before sunrise or morning golden hour: a gentle start, Pumpkin &amp; ginger soup or Apple-cherry kompot.
+Daytime: something light, Sesame cucumber &amp; radish salad, Beetroot carpaccio or Herring in dill cream.
+Evening golden hour: a warm main as the day cools, Wild mushroom risotto or Pierogi ruskie.
+After sunset: dinner comfort, Vegan bigos, Beef goulash or Kotlet schabowy, and Spiced apple punch when it is cold.
+Full moon: a generous plate, Pan-fried trout or Kotlet schabowy. New moon: something quiet and light, Pumpkin &amp; ginger soup.
+Waxing moon (crescent, first quarter, gibbous): try something new, Garlic butter prawns or Peanut &amp; soy tofu noodles.
+Waning moon (gibbous, last quarter, crescent): slow comfort, Vegan bigos or Pierogi ruskie.
+If the moon is in the guest's sign or a sign is given, you may mention it for fun. The same safety rules always win over the stars and the sky."
+            suggestions='["Something warm for a cold Berlin evening", "What can I eat if I have a nut allergy?", "A dessert and a drink to finish"]'
+            credit>
+          </aiconnect-chat>
+          <p class="fine chat-note">
+            Answers come from <em>your own</em> AI account (ChatGPT, Claude, Gemini, OpenRouter and others) through the
+            <a href="https://tensorpass.app/wallet" rel="noopener">AI Wallet</a> browser extension or the TensorPass app.
+            Without it you can sign in to OpenRouter in the chat. This site has no API key and no backend.
+          </p>
+          <noscript><p class="fine">The AI waiter needs JavaScript.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <section id="menu" class="wrap section">
+      <div class="section-head">
+        <h2><span class="h-text">Our menu<svg class="scribble u-red" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 40 4, 80 12, 120 7 S 200 3, 240 8 S 285 10, 296 6" /><path d="M10 12 C 60 9, 130 13, 190 10 S 260 12, 290 9" opacity=".55"/></svg></span> <small class="muted" lang="pl">· Karta dań</small></h2>
+      </div>
+      <p class="legend">
+        <span class="tag vegan">vegan</span> <span class="tag veg">vegetarian</span> <span class="tag gf">gluten-free</span> <span class="tag spicy">spicy</span>
+        <span class="muted">· Allergens are listed under each dish.</span>
+      </p>
+      <div class="menu-grid" id="menu-grid"><!-- filled by app.js --></div>
+      <noscript>
+        <p>Beetroot carpaccio €8.50 · Herring in dill cream €9.00 · Pumpkin &amp; ginger soup €7.50 · Pierogi ruskie €12.50 · Kotlet schabowy €16.50 · Beef goulash with potato dumplings €17.00 · Pan-fried trout €18.50 · Wild mushroom risotto €15.50 · Vegan bigos with potatoes €13.50 · Spicy pork gołąbki €14.50 · Garlic butter prawns €16.00 · Peanut &amp; soy tofu noodles €13.50 · Sesame cucumber &amp; radish salad €6.50 · Baked sernik €6.50 · Apple-cherry kompot €3.50 · House lager €4.50 · Spiced apple punch €5.50</p>
+      </noscript>
+    </section>
+
+    <section id="visit" class="wrap section visit">
+      <div class="card">
+        <h2>Visit us</h2>
+        <p><strong>Mała Kuchnia</strong> · a fictional bistro somewhere in Berlin</p>
+        <p>Tuesday to Sunday, 12:00 to 22:00 · Kitchen closes at 21:30</p>
+        <p class="muted">Opening hours are part of the demo. Please tell our staff about any allergies.</p>
+      </div>
+      <div class="card">
+        <h2>How the AI waiter works</h2>
+        <ol class="how">
+          <li>Tick what you don't eat and any allergies.</li>
+          <li>Pick a mood, your star sign or tonight's sky, or type your own question.</li>
+          <li>Connect your AI account once, then press Send.</li>
+          <li>The waiter recommends only from this menu and respects your choices.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Mała Kuchnia is a fictional restaurant, made as a demo by Szymon Lis · Built with <a href="https://github.com/tensorpass/aiconnect" rel="noopener">TensorPass AI Connect</a> (Apache-2.0) · Not affiliated with TensorPass.</p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
